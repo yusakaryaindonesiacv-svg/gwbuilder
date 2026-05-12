@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAS Web Builder AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Tambahkan library QRCode.js di sini -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .loader { border-top-color: #10b981; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        pre { margin: 0; }
+        .bg-primary { background-color: #10b981; }
+        .text-primary { color: #10b981; }
+        .border-primary { border-color: #10b981; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+    <nav class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-code text-xl"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">GAS Web Builder <span class="text-primary font-black">AI</span></span>
+                    
+                    <!-- Tombol Join Grub WA -->
+                    <a href="https://chat.whatsapp.com/E2pbNntl4sJF0yLcelV08k" target="_blank" class="ml-3 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-full transition shadow-md flex items-center">
+                        <i class="fa-brands fa-whatsapp mr-1.5 text-sm"></i> Join Grub WA
+                    </a>
+
+                    <!-- Tombol Bank Aplikasi -->
+                    <a href="https://drive.google.com/drive/folders/1HyY5upIQNTPOusxWYgJ45zIwPMVAl2uK?usp=sharing" target="_blank" class="ml-3 text-xs font-semibold bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-full transition shadow-md flex items-center">
+                        <i class="fa-brands fa-google-drive mr-1.5 text-sm"></i> BANK APLIKASI
+                    </a>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <button id="btnAdminPanel" class="hidden text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition shadow-md flex items-center">
+                        <i class="fa-solid fa-shield-halved mr-2"></i> Admin
+                    </button>
+                    <button id="btnLogout" class="hidden text-sm font-semibold text-slate-300 hover:text-white transition">
+                        Logout
+                    </button>
+                    <button id="btnResetApp" class="text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg transition shadow-md flex items-center">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Buat Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Configuration (Step 1) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-panel p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold mb-4 flex items-center"><span class="bg-primary text-white w-6 h-6 rounded-full flex items-center justify-center text-sm mr-2">1</span> Konfigurasi Aplikasi</h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Aplikasi</label>
+                        <input type="text" id="appName" placeholder="Contoh: Sistem Kasir Toko" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1 flex justify-between items-center">
+                            Deskripsi Aplikasi
+                            <button id="btnGenDesc" class="text-xs text-primary hover:text-emerald-700 font-medium flex items-center"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Buat via AI</button>
+                        </label>
+                        <textarea id="appDesc" rows="3" placeholder="Ceritakan tentang aplikasi Anda..." class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition resize-none"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2 flex justify-between items-center">
+                            Fitur Sistem
+                            <button id="btnRecommendSys" class="text-xs text-primary hover:text-emerald-700 font-medium flex items-center"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Rekomendasi AI</button>
+                        </label>
+                        <div class="grid grid-cols-2 gap-2" id="systemFeaturesContainer">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2 flex justify-between items-center">
+                            Fitur Aplikasi
+                            <button id="btnGenFeatures" class="text-xs text-primary hover:text-emerald-700 font-medium flex items-center"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Saran AI</button>
+                        </label>
+                        <div class="space-y-2 mb-2" id="appFeaturesContainer">
+                            <p class="text-sm text-slate-500 italic" id="emptyFeaturesText">Belum ada fitur. Klik 'Saran AI' atau tambah manual.</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <input type="text" id="newFeatureInput" placeholder="Tambah fitur manual..." class="flex-grow px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            <button id="btnAddFeature" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-slate-700 transition"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Target Deployment</label>
+                        <select id="deployTarget" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                            <option value="Google Apps Script (Web App)">Google Apps Script (Web App)</option>
+                            <option value="Blogger / Blogspot">Blogger / Blogspot</option>
+                            <option value="HTML Static / Netlify / Vercel">HTML Static / Netlify / Vercel</option>
+                        </select>
+                    </div>
+
+                    <button id="btnGeneratePrompt" class="w-full bg-slate-800 text-white font-semibold py-3 rounded-xl hover:bg-slate-900 transition shadow-md flex items-center justify-center">
+                        <i class="fa-solid fa-pen-nib mr-2"></i> Generate Prompt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Prompt & Result (Step 2 & 3) -->
+            <div class="lg:col-span-7 flex flex-col space-y-6">
+                
+                <!-- Step 2 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                    <h2 class="text-xl font-bold mb-4 flex items-center"><span class="bg-primary text-white w-6 h-6 rounded-full flex items-center justify-center text-sm mr-2">2</span> Prompt & Build</h2>
+                    
+                    <div class="relative flex-grow flex flex-col mb-4">
+                        <textarea id="generatedPrompt" rows="8" placeholder="Prompt akan muncul di sini..." class="w-full h-full min-h-[150px] p-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition font-mono text-sm bg-slate-50 resize-y"></textarea>
+                        <button id="btnCopyPrompt" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600 p-2"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+
+                    <button id="btnBuildWebsite" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl hover:bg-emerald-600 transition shadow-lg shadow-emerald-500/30 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-rocket mr-2"></i> BUAT WEBSITE
+                    </button>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="resultPanel" class="hidden glass-panel rounded-2xl shadow-sm border border-slate-200 flex-grow flex flex-col overflow-hidden min-h-[400px]">
+                    <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                        <h2 class="font-semibold flex items-center"><i class="fa-solid fa-laptop-code mr-2 text-primary"></i> Hasil Generate</h2>
+                        <div class="flex space-x-2" id="actionButtons">
+                            <button id="btnTogglePreview" class="hidden text-sm bg-indigo-500 hover:bg-indigo-600 px-3 py-1 rounded transition"><i class="fa-solid fa-eye mr-1"></i> Preview HTML</button>
+                            <button id="btnCopyCode" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition"><i class="fa-solid fa-copy mr-1"></i> Copy Kode</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-grow overflow-hidden h-[500px]">
+                        <div class="w-1/4 bg-slate-50 border-r border-slate-200 flex flex-col">
+                            <div class="flex-grow overflow-y-auto" id="fileTabs"></div>
+                            <div class="p-4 border-t border-slate-200 bg-white">
+                                <button id="btnSideEdit" class="w-full text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition px-4 py-3 rounded-xl shadow-lg flex items-center justify-center">
+                                    <i class="fa-solid fa-pen-to-square mr-2"></i> Edit Website
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-3/4 relative flex flex-col bg-white">
+                            <textarea id="codeViewer" class="w-full h-full p-4 font-mono text-sm outline-none resize-none bg-slate-50" readonly></textarea>
+                            <iframe id="previewFrame" class="hidden w-full h-full bg-white border-0"></iframe>
+                            <div id="guideViewer" class="hidden w-full h-full p-6 overflow-y-auto prose prose-slate prose-sm max-w-none"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm z-[110] hidden flex-col items-center justify-center">
+        <div class="loader mb-4 w-12 h-12 border-4 border-slate-200 border-t-primary rounded-full"></div>
+        <h3 class="text-xl font-bold text-slate-800" id="loadingText">Sedang Memproses...</h3>
+        <p class="text-slate-500 mt-2 text-center max-w-md" id="loadingSubText">AI sedang merangkai kode dan panduan.</p>
+    </div>
+
+    <!-- Edit Chat Modal -->
+    <div id="editChatModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[105] hidden items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl w-full max-w-3xl mx-4 shadow-2xl flex flex-col h-[85vh] transform scale-95 transition-transform duration-300" id="editChatCard">
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center"><i class="fa-solid fa-wand-magic-sparkles text-emerald-500 mr-2"></i> AI Web Editor</h3>
+                    <p class="text-xs text-slate-500 mt-1">Berikan instruksi perubahan dan AI akan memperbarui kode Anda.</p>
+                </div>
+                <button id="btnCloseEditChat" class="text-slate-400 hover:text-red-500 transition p-2 rounded-lg hover:bg-red-50"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div id="chatHistoryBox" class="flex-grow p-6 overflow-y-auto space-y-5 bg-slate-100/50">
+                <div class="flex items-start">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mr-3 shrink-0 shadow-sm"><i class="fa-solid fa-robot text-xs"></i></div>
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm text-sm text-slate-700 max-w-[85%]">
+                        Halo! Kode website Anda sudah ada di memori saya. Apa yang ingin Anda ubah, perbaiki, atau tambahkan? Beritahu saya detailnya.
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 bg-white rounded-b-2xl">
+                <div class="flex items-end space-x-3">
+                    <textarea id="editChatInput" rows="2" placeholder="Contoh: Ubah warna navbar..." class="flex-grow px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition shadow-inner resize-none text-sm"></textarea>
+                    <button id="btnSendEdit" class="bg-emerald-500 hover:bg-emerald-600 text-white w-12 h-12 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menggunakan string kosong agar environment platform ini menyisipkan API Key secara otomatis saat runtime
+        const GEMINI_API_KEY = ""; 
+        const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + GEMINI_API_KEY;
+
+        let generatedFiles = {}; 
+        let deploymentGuide = "";
+        let currentActiveTab = "";
+        let isPreviewMode = false;
+        let customFeatures = [];
+
+        const sysFeaturesList = [
+            { id: "sys-pwa", label: "Progressive Web App (PWA)" },
+            { id: "sys-dark", label: "Dark Mode Toggle" },
+            { id: "sys-tailwind", label: "Tailwind CSS Styling" },
+            { id: "sys-crud", label: "CRUD ke Google Sheets" },
+            { id: "sys-auth", label: "Login / Auth System" },
+            { id: "sys-spa", label: "Single Page Application (SPA)" },
+            { id: "sys-upload", label: "File Upload ke Drive" },
+            { id: "sys-export", label: "Export PDF/Excel" }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSystemFeatures();
+            setupEventListeners();
+        });
+
+        function renderSystemFeatures() {
+            const container = document.getElementById('systemFeaturesContainer');
+            container.innerHTML = sysFeaturesList.map(f => `
+                <label class="flex items-center space-x-2 p-2 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition">
+                    <input type="checkbox" class="sys-feature-cb w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary" value="${f.label}">
+                    <span class="text-sm text-slate-700">${f.label}</span>
+                </label>
+            `).join('');
+        }
+
+        function setupEventListeners() {
+            document.getElementById('btnAddFeature').addEventListener('click', addFeatureManual);
+            document.getElementById('newFeatureInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') addFeatureManual(); });
+
+            document.getElementById('btnGenDesc').addEventListener('click', generateDescription);
+            document.getElementById('btnRecommendSys').addEventListener('click', recommendSystemFeatures);
+            document.getElementById('btnGenFeatures').addEventListener('click', generateFeatures);
+            document.getElementById('btnGeneratePrompt').addEventListener('click', buildPrompt);
+            document.getElementById('btnBuildWebsite').addEventListener('click', executeCodeGeneration);
+            
+            document.getElementById('btnCopyPrompt').addEventListener('click', () => copyToClipboard('generatedPrompt'));
+            document.getElementById('btnCopyCode').addEventListener('click', copyCurrentCode);
+            document.getElementById('btnTogglePreview').addEventListener('click', togglePreviewMode);
+
+            document.getElementById('btnSideEdit').addEventListener('click', openEditChat);
+            document.getElementById('btnCloseEditChat').addEventListener('click', closeEditChat);
+            document.getElementById('btnSendEdit').addEventListener('click', sendEditRequest);
+            document.getElementById('editChatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendEditRequest(); }
+            });
+            document.getElementById('btnResetApp').addEventListener('click', resetApplication);
+        }
+
+        function resetApplication() {
+            // Konfirmasi sebelum reset
+            // alert() tidak boleh digunakan, kita bisa gunakan modal atau langsung reset
+            // Untuk amannya, kita langsung reset saja karena ini aplikasi builder
+            
+            // Reset form input
+            document.getElementById('appName').value = '';
+            document.getElementById('appDesc').value = '';
+            document.getElementById('newFeatureInput').value = '';
+            document.getElementById('generatedPrompt').value = '';
+            
+            // Reset fitur sistem (checkbox)
+            document.querySelectorAll('.sys-feature-cb').forEach(cb => cb.checked = false);
+            
+            // Reset deploy target ke default
+            document.getElementById('deployTarget').selectedIndex = 0;
+            
+            // Reset fitur aplikasi
+            customFeatures = [];
+            renderAppFeatures();
+            document.getElementById('emptyFeaturesText').style.display = 'block';
+            document.getElementById('emptyFeaturesText').textContent = "Belum ada fitur. Klik 'Saran AI' atau tambah manual.";
+            
+            // Sembunyikan panel hasil
+            document.getElementById('resultPanel').classList.add('hidden');
+            
+            // Reset variabel global
+            generatedFiles = {};
+            deploymentGuide = "";
+            currentActiveTab = "";
+            
+            // Reset Preview
+            disablePreviewMode();
+            
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function callGeminiText(prompt, systemInstruction = "") {
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.7, topK: 40, topP: 0.95 },
+            };
+
+            if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+
+            try {
+                const response = await fetch(GEMINI_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+
+                const data = await response.json();
+                if(data.candidates && data.candidates.length > 0) return data.candidates[0].content.parts[0].text;
+                throw new Error("Format respons tidak valid dari AI.");
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                throw error;
+            }
+        }
+
+        async function generateDescription() {
+            const appName = document.getElementById('appName').value.trim();
+            if (!appName) return alert("Isi Nama Aplikasi terlebih dahulu.");
+            
+            document.getElementById('appDesc').value = "Sedang generate...";
+            const prompt = `Buatkan deskripsi singkat (maksimal 3 kalimat) untuk aplikasi bernama "${appName}" yang akan dibangun menggunakan Google Apps Script.`;
+            try {
+                const res = await callGeminiText(prompt);
+                document.getElementById('appDesc').value = res.trim();
+            } catch(e) { document.getElementById('appDesc').value = ""; }
+        }
+
+        async function recommendSystemFeatures() {
+            const appDesc = document.getElementById('appDesc').value.trim();
+            if (!appDesc) return alert("Isi Deskripsi Aplikasi terlebih dahulu untuk mendapatkan rekomendasi dari AI.");
+
+            const btn = document.getElementById('btnRecommendSys');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Menganalisa...';
+            btn.disabled = true;
+
+            const sysFeaturesListLabels = sysFeaturesList.map(f => f.label).join(", ");
+            const prompt = `Berdasarkan deskripsi aplikasi: "${appDesc}". 
+Pilih fitur sistem yang paling relevan dan cocok dari daftar berikut: [${sysFeaturesListLabels}].
+Format output HANYA array string JSON yang valid, berisi label fitur yang dipilih. Contoh: ["Progressive Web App (PWA)", "Tailwind CSS Styling"]. Jangan ada teks atau markdown lain.`;
+
+            try {
+                const res = await callGeminiText(prompt);
+                const cleanStr = res.replace(/```json/g, '').replace(/```/g, '').trim();
+                const jsonMatch = cleanStr.match(/\[[\s\S]*\]/);
+                
+                if(jsonMatch) {
+                    const recommended = JSON.parse(jsonMatch[0]);
+                    // Reset semua checkbox
+                    document.querySelectorAll('.sys-feature-cb').forEach(cb => cb.checked = false);
+                    // Centang yang direkomendasikan AI
+                    document.querySelectorAll('.sys-feature-cb').forEach(cb => {
+                        if(recommended.includes(cb.value) || recommended.some(r => cb.value.includes(r))) {
+                            cb.checked = true;
+                        }
+                    });
+                } else throw new Error("Format JSON tidak ditemukan");
+            } catch(e) {
+                console.error("Error rekomendasi sistem:", e);
+                alert("Gagal menganalisa rekomendasi. Silakan centang manual.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function generateFeatures() {
+            const appName = document.getElementById('appName').value.trim();
+            const appDesc = document.getElementById('appDesc').value.trim();
+            if (!appName || !appDesc) return alert("Isi Nama dan Deskripsi Aplikasi terlebih dahulu.");
+
+            document.getElementById('emptyFeaturesText').textContent = "Sedang mencari saran fitur...";
+            document.getElementById('emptyFeaturesText').style.display = 'block';
+            
+            const prompt = `Berikan 8-10 saran fitur utama dan super spesifik (hanya poin pendek) yang sangat cocok untuk dibangun pada aplikasi "${appName}" dengan deskripsi: "${appDesc}". Fokus pada fitur yang bisa dijalankan dengan Google Apps Script. Format output HANYA array string JSON yang valid, contoh: ["Dashboard Analitik Real-time", "Notifikasi Email Otomatis"]. Jangan ada teks lain.`;
+            
+            try {
+                const res = await callGeminiText(prompt);
+                // Membersihkan markdown format (```json ... ```) agar fungsi JSON.parse tidak error
+                const cleanStr = res.replace(/```json/g, '').replace(/```/g, '').trim();
+                const jsonMatch = cleanStr.match(/\[[\s\S]*\]/);
+                
+                if(jsonMatch) {
+                    const features = JSON.parse(jsonMatch[0]);
+                    customFeatures = [];
+                    features.forEach(f => addAppFeature(f));
+                    document.getElementById('emptyFeaturesText').style.display = 'none';
+                } else throw new Error("No JSON array found");
+            } catch(e) {
+                console.error("Error dari AI Fitur:", e);
+                document.getElementById('emptyFeaturesText').textContent = "Gagal mendapatkan saran. Tambahkan manual.";
+            }
+        }
+
+        function addFeatureManual() {
+            const val = document.getElementById('newFeatureInput').value.trim();
+            if(val) {
+                addAppFeature(val);
+                document.getElementById('newFeatureInput').value = '';
+                document.getElementById('emptyFeaturesText').style.display = 'none';
+            }
+        }
+
+        function addAppFeature(featureName) {
+            if(customFeatures.includes(featureName)) return;
+            customFeatures.push(featureName);
+            renderAppFeatures();
+        }
+
+        function removeAppFeature(featureName) {
+            customFeatures = customFeatures.filter(f => f !== featureName);
+            renderAppFeatures();
+            if(customFeatures.length === 0) document.getElementById('emptyFeaturesText').style.display = 'block';
+        }
+
+        function renderAppFeatures() {
+            const container = document.getElementById('appFeaturesContainer');
+            const featuresHtml = customFeatures.map(f => `
+                <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded border border-slate-200">
+                    <span class="text-sm text-slate-700"><i class="fa-solid fa-check text-primary mr-2"></i>${f}</span>
+                    <button onclick="removeAppFeature('${f}')" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join('');
+            Array.from(container.children).forEach(child => { if(!child.id) child.remove(); });
+            container.insertAdjacentHTML('afterbegin', featuresHtml);
+        }
+
+        function buildPrompt() {
+            const appName = document.getElementById('appName').value.trim() || "[Nama Aplikasi]";
+            const appDesc = document.getElementById('appDesc').value.trim() || "[Deskripsi]";
+            const deployTarget = document.getElementById('deployTarget').value;
+            
+            const sysFeatures = Array.from(document.querySelectorAll('.sys-feature-cb:checked')).map(cb => cb.value);
+            const sysFeaturesStr = sysFeatures.length > 0 ? sysFeatures.map(f => `- ${f}`).join("\n") : "- Standar";
+            const appFeaturesStr = customFeatures.length > 0 ? customFeatures.map(f => `- ${f}`).join("\n") : "- Fitur standar sesuai deskripsi";
+
+            const finalPrompt = `Buatkan KODE LENGKAP, SIAP PAKAI, dan BERSIH untuk aplikasi berbasis web dengan spesifikasi SUPER DETAIL berikut:
+
+### 1. INFORMASI UTAMA APLIKASI
+- NAMA APLIKASI: ${appName}
+- DESKRIPSI: ${appDesc}
+- TARGET DEPLOYMENT: ${deployTarget}
+
+### 2. FITUR SISTEM & TEKNOLOGI
+Fitur inti sistem yang wajib ada dan diintegrasikan:
+${sysFeaturesStr}
+
+### 3. FITUR APLIKASI (FUNGSI BISNIS)
+Aplikasi WAJIB mencakup fitur fungsional berikut:
+${appFeaturesStr}
+
+### 4. ATURAN PENULISAN KODE (SANGAT PENTING - BACA DENGAN TELITI)
+- WAJIB berikan kode SECARA UTUH DAN LENGKAP DARI AWAL SAMPAI AKHIR. Dilarang keras menggunakan placeholder (seperti '// kode lanjutan disini').
+- Jika target adalah "Google Apps Script", WAJIB memisahkan menjadi 2 file utama: BACKEND (\`Code.gs\`) yang berisi \`doGet(e)\` dan fungsi server, serta FRONTEND (\`index.html\`).
+- Gunakan Tailwind CSS (via CDN) untuk styling antarmuka. Desain harus rapi, modern, responsif (mobile-friendly), memiliki margin/padding proporsional, serta pewarnaan yang elegan.
+- Hindari penggunaan alert() bawaan browser. Gunakan custom modal, toast, atau manipulasi DOM untuk notifikasi aksi sukses/gagal.
+- Logika Client-Server harus tersambung. Jika GAS, panggil backend dengan \`google.script.run\`. Tambahkan indikator loading di frontend saat memproses data.
+
+### 5. FORMAT OUTPUT
+1. Penjelasan singkat arsitektur aplikasi (Cara kerja frontend & backend).
+2. Blok kode markdown yang tepat: \`\`\`html:index.html\`\`\` untuk HTML dan \`\`\`javascript:Code.gs\`\`\` untuk Apps Script/Backend.
+3. PANDUAN INSTALASI / DEPLOYMENT super detail langkah-demi-langkah khusus untuk platform: ${deployTarget}. Panduan harus mencakup cara setup, copy-paste script, hingga publish.`;
+
+            document.getElementById('generatedPrompt').value = finalPrompt;
+            alert("Prompt berhasil dibuat dengan format Super Detail!");
+        }
+
+        async function executeCodeGeneration() {
+            const finalPrompt = document.getElementById('generatedPrompt').value.trim();
+            if(!finalPrompt) return alert("Generate prompt terlebih dahulu!");
+
+            showLoading("AI Sedang Menulis Kode...", "Ini mungkin memakan waktu 15-30 detik.");
+
+            try {
+                const sysInstruct = "Kamu adalah Web Builder AI. Keluarkan penjelasan, blok kode berformat ```language:filename.ext, dan panduan.";
+                const rawResponse = await callGeminiText(finalPrompt, sysInstruct);
+                
+                parseAiResponse(rawResponse);
+                
+                document.getElementById('resultPanel').classList.remove('hidden');
+                document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth' });
+
+                hideLoading();
+            } catch(e) {
+                hideLoading();
+            }
+        }
+
+        function parseAiResponse(markdownText) {
+            generatedFiles = {};
+            let guideText = markdownText;
+
+            const blockRegex = /```(\w+)?(?:[:\s]+)?([a-zA-Z0-9_\-\.]+)?\n([\s\S]*?)```/g;
+            let match;
+
+            while ((match = blockRegex.exec(markdownText)) !== null) {
+                let lang = match[1] || 'plaintext';
+                let filename = match[2] || `file_${Date.now()}.${lang}`;
+                let codeContent = match[3];
+
+                generatedFiles[filename] = { lang: lang, code: codeContent };
+                guideText = guideText.replace(match[0], `<div class="p-3 my-2 bg-slate-100 border border-slate-200 rounded text-sm font-mono text-slate-600">[Kode file ${filename} diekstrak]</div>`);
+            }
+
+            deploymentGuide = marked.parse(guideText);
+            renderResultTabs();
+        }
+
+        function renderResultTabs() {
+            const tabsContainer = document.getElementById('fileTabs');
+            tabsContainer.innerHTML = "";
+            const fileNames = Object.keys(generatedFiles);
+
+            const guideTab = document.createElement('div');
+            guideTab.className = "file-tab p-4 border-b border-slate-200 cursor-pointer hover:bg-slate-100 transition flex items-center";
+            guideTab.innerHTML = `<i class="fa-solid fa-book-open text-primary w-5"></i> <span class="font-medium text-slate-700">Panduan</span>`;
+            guideTab.onclick = () => showGuideTab(guideTab);
+            tabsContainer.appendChild(guideTab);
+
+            fileNames.forEach((filename, index) => {
+                const tab = document.createElement('div');
+                tab.className = "file-tab p-4 border-b border-slate-200 cursor-pointer hover:bg-slate-100 transition flex items-center";
+                let icon = "fa-file-code";
+                if(filename.endsWith('.html')) icon = "fa-html5 text-orange-500 fa-brands";
+                else if(filename.endsWith('.gs') || filename.endsWith('.js')) icon = "fa-js text-yellow-500 fa-brands";
+
+                tab.innerHTML = `<i class="fa-solid ${icon} w-5"></i> <span class="font-medium text-slate-700 truncate">${filename}</span>`;
+                tab.onclick = () => renderCodeViewer(filename, tab);
+                tabsContainer.appendChild(tab);
+                
+                if(index === 0) renderCodeViewer(filename, tab);
+            });
+
+            if(fileNames.length === 0) showGuideTab(guideTab);
+        }
+
+        function renderCodeViewer(filename, tabElement) {
+            currentActiveTab = filename;
+            document.querySelectorAll('.file-tab').forEach(t => t.classList.remove('bg-indigo-50', 'border-l-4', 'border-l-indigo-500'));
+            if(tabElement) tabElement.classList.add('bg-indigo-50', 'border-l-4', 'border-l-indigo-500');
+
+            document.getElementById('guideViewer').classList.add('hidden');
+            document.getElementById('codeViewer').classList.remove('hidden');
+            document.getElementById('codeViewer').value = generatedFiles[filename].code;
+            
+            const btnPreview = document.getElementById('btnTogglePreview');
+            if (filename.toLowerCase().endsWith('.html')) {
+                btnPreview.classList.remove('hidden');
+                if(isPreviewMode) updateLivePreview(generatedFiles[filename].code);
+            } else {
+                btnPreview.classList.add('hidden');
+                disablePreviewMode();
+            }
+        }
+
+        function showGuideTab(tabElement) {
+            currentActiveTab = "guide";
+            document.querySelectorAll('.file-tab').forEach(t => t.classList.remove('bg-indigo-50', 'border-l-4', 'border-l-indigo-500'));
+            tabElement.classList.add('bg-indigo-50', 'border-l-4', 'border-l-indigo-500');
+
+            document.getElementById('codeViewer').classList.add('hidden');
+            document.getElementById('previewFrame').classList.add('hidden');
+            document.getElementById('btnTogglePreview').classList.add('hidden');
+            
+            const guideEl = document.getElementById('guideViewer');
+            guideEl.classList.remove('hidden');
+            guideEl.innerHTML = deploymentGuide;
+            isPreviewMode = false;
+        }
+
+        function togglePreviewMode() {
+            const codeViewer = document.getElementById('codeViewer');
+            const previewFrame = document.getElementById('previewFrame');
+            const btn = document.getElementById('btnTogglePreview');
+            
+            isPreviewMode = !isPreviewMode;
+            
+            if (isPreviewMode) {
+                codeViewer.classList.add('hidden');
+                previewFrame.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-code mr-1"></i> Tampilkan Kode`;
+                btn.classList.replace('bg-indigo-500', 'bg-slate-600');
+                btn.classList.replace('hover:bg-indigo-600', 'hover:bg-slate-700');
+                if(generatedFiles[currentActiveTab]) updateLivePreview(generatedFiles[currentActiveTab].code);
+            } else {
+                disablePreviewMode();
+            }
+        }
+
+        function disablePreviewMode() {
+            isPreviewMode = false;
+            document.getElementById('previewFrame').classList.add('hidden');
+            if(currentActiveTab !== "guide") document.getElementById('codeViewer').classList.remove('hidden');
+            const btn = document.getElementById('btnTogglePreview');
+            btn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Preview HTML`;
+            btn.classList.replace('bg-slate-600', 'bg-indigo-500');
+            btn.classList.replace('hover:bg-slate-700', 'hover:bg-indigo-600');
+        }
+
+        function updateLivePreview(htmlContent) {
+            const iframe = document.getElementById('previewFrame');
+            const doc = iframe.contentWindow || iframe.contentDocument;
+            if (doc.document) {
+                doc.document.open();
+                doc.document.write(htmlContent);
+                doc.document.close();
+            }
+        }
+
+        function showLoading(title, text) {
+            document.getElementById('loadingText').textContent = title;
+            document.getElementById('loadingSubText').textContent = text;
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.remove('hidden');
+            overlay.style.display = 'flex';
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('hidden');
+            overlay.style.display = 'none';
+        }
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            if(el && el.value) {
+                // Gunakan cara yang lebih kompatibel dengan iFrame (execCommand)
+                el.select();
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges(); // hapus seleksi blok biru
+                
+                // Visual feedback tombol copy prompt
+                const btn = document.getElementById('btnCopyPrompt');
+                if (btn && elementId === 'generatedPrompt') {
+                    const origHtml = btn.innerHTML;
+                    btn.innerHTML = `<i class="fa-solid fa-check text-emerald-500"></i>`;
+                    setTimeout(() => btn.innerHTML = origHtml, 2000);
+                }
+            }
+        }
+
+        function copyCurrentCode() {
+            if(currentActiveTab === "guide") return alert("Silakan blok teks panduan secara manual.");
+            
+            const codeViewer = document.getElementById('codeViewer');
+            if(codeViewer && codeViewer.value) {
+                // Pilih teks dan eksekusi perintah copy yang kompatibel untuk iFrame
+                codeViewer.select();
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges(); // hapus seleksi blok biru
+                
+                // Memberikan feedback visual pada tombol tanpa alert()
+                const btn = document.getElementById('btnCopyCode');
+                const originalHtml = btn.innerHTML;
+                btn.classList.replace('bg-slate-700', 'bg-emerald-600');
+                btn.classList.replace('hover:bg-slate-600', 'hover:bg-emerald-700');
+                btn.innerHTML = `<i class="fa-solid fa-check mr-1 text-white"></i> Tersalin!`;
+                
+                setTimeout(() => { 
+                    btn.innerHTML = originalHtml; 
+                    btn.classList.replace('bg-emerald-600', 'bg-slate-700');
+                    btn.classList.replace('hover:bg-emerald-700', 'hover:bg-slate-600');
+                }, 2000);
+            }
+        }
+
+        function openEditChat() {
+            if (Object.keys(generatedFiles).length === 0) return alert("Belum ada kode untuk diedit.");
+            const modal = document.getElementById('editChatModal');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('editChatCard').classList.remove('scale-95');
+            }, 10);
+            document.getElementById('editChatInput').focus();
+        }
+
+        function closeEditChat() {
+            const modal = document.getElementById('editChatModal');
+            modal.classList.add('opacity-0');
+            document.getElementById('editChatCard').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        function appendChatMessage(sender, text) {
+            const box = document.getElementById('chatHistoryBox');
+            const msgId = 'msg-' + Date.now();
+            const isUser = sender === 'user';
+            
+            const wrapperClasses = isUser ? 'flex items-start flex-row-reverse' : 'flex items-start';
+            const iconHtml = isUser 
+                ? `<div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center ml-3 shrink-0 shadow-sm"><i class="fa-solid fa-user text-xs"></i></div>` 
+                : `<div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mr-3 shrink-0 shadow-sm"><i class="fa-solid fa-robot text-xs"></i></div>`;
+                
+            const bubbleClasses = isUser
+                ? `bg-slate-800 text-white p-4 rounded-2xl rounded-tr-none shadow-sm text-sm max-w-[85%]`
+                : `bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm text-sm text-slate-700 max-w-[85%]`;
+
+            const parsedText = !isUser ? marked.parse(text) : text;
+
+            box.insertAdjacentHTML('beforeend', `
+                <div id="${msgId}" class="${wrapperClasses}">
+                    ${iconHtml}
+                    <div class="${bubbleClasses} prose prose-sm prose-slate">${parsedText}</div>
+                </div>
+            `);
+            box.scrollTop = box.scrollHeight;
+            return msgId;
+        }
+
+        async function sendEditRequest() {
+            const inputEl = document.getElementById('editChatInput');
+            const userText = inputEl.value.trim();
+            if(!userText) return;
+
+            inputEl.value = '';
+            appendChatMessage('user', userText);
+
+            let currentCodeContext = "KODE APLIKASI SAAT INI:\n\n";
+            for (const [filename, fileObj] of Object.entries(generatedFiles)) {
+                currentCodeContext += `\`\`\`${fileObj.lang}:${filename}\n${fileObj.code}\n\`\`\`\n\n`;
+            }
+            
+            const editPrompt = `${currentCodeContext}\nINSTRUKSI DARI USER: "${userText}"\n\nATURAN MUTLAK (CRITICAL - BACA BAIK-BAIK):\n1. SEKALI LAGI SAYA TEKANKAN: Setiap ada edit website atau revisi, AI WAJIB MEMPERTAHANKAN fitur atau kode apapun yang sudah ada!\n2. JANGAN SAMPAI MERUBAH APALAGI MENGHAPUS fitur, struktur, fungsi, logika, dan styling lama.\n3. AI HANYA FOKUS pada instruksi/perintah baru dari user, baik itu perbaikan ataupun penambahan.\n4. HASIL AKHIR KODE HARUS 100% SIAP PAKAI, BEBAS ERROR, TANPA MERUSAK KODE LAMA SEDIKITPUN.\n5. Berikan output berupa blok kode markdown UTUH/FULL secara LENGKAP dari baris pertama sampai akhir untuk file yang direvisi. DILARANG KERAS MENGGUNAKAN komentar placeholder seperti '// ... kode sebelumnya ...'.\n\nTUGASMU:\n1. Jelaskan secara spesifik FILE MANA yang diperbarui.\n2. Berikan LANGKAH-LANGKAH SELANJUTNYA dengan jelas.\n3. Berikan blok kode markdown UTUH untuk file yang direvisi dengan format \`\`\`language:filename.ext\n[kode lengkap]\n\`\`\``;
+
+            const typingId = appendChatMessage('ai', '<span class="flex items-center text-slate-500 italic"><i class="fa-solid fa-circle-notch fa-spin mr-2 text-emerald-500"></i> Menulis ulang kode...</span>');
+
+            try {
+                const sysInstruct = "Kamu adalah Web Builder AI. Keluarkan penjelasan dan blok kode markdown UTUH/LENGKAP tanpa memotong bagian manapun.";
+                const rawResponse = await callGeminiText(editPrompt, sysInstruct);
+                
+                document.getElementById(typingId).remove();
+                mergeAiResponse(rawResponse);
+                
+                const explanationOnly = rawResponse.replace(/```[\s\S]*?```/g, '<div class="bg-emerald-50 border border-emerald-100 text-emerald-700 px-3 py-2 rounded-lg text-xs font-mono my-2"><i class="fa-solid fa-code-merge mr-1"></i> [File Diperbarui]</div>');
+                appendChatMessage('ai', explanationOnly);
+
+            } catch (err) {
+                if(document.getElementById(typingId)) document.getElementById(typingId).remove();
+                appendChatMessage('ai', '<span class="text-red-500">Kesalahan memproses instruksi.</span>');
+            }
+        }
+
+        function mergeAiResponse(markdownText) {
+            const blockRegex = /```(\w+)?(?:[:\s]+)?([a-zA-Z0-9_\-\.]+)?\n([\s\S]*?)```/g;
+            let match;
+            let fileUpdatedCount = 0;
+
+            while ((match = blockRegex.exec(markdownText)) !== null) {
+                let lang = match[1] || 'plaintext';
+                let filename = match[2] || `updated_${Date.now()}.${lang}`;
+                let codeContent = match[3];
+
+                generatedFiles[filename] = { lang: lang, code: codeContent };
+                fileUpdatedCount++;
+            }
+
+            if (fileUpdatedCount > 0) {
+                renderResultTabs();
+                if(generatedFiles[currentActiveTab]) {
+                    const tabs = Array.from(document.querySelectorAll('.file-tab'));
+                    const targetTab = tabs.find(t => t.textContent.includes(currentActiveTab));
+                    renderCodeViewer(currentActiveTab, targetTab);
+                }
+            }
+        }
+    </script>
+
+    <!-- ======== SISTEM AUTENTIKASI, PAYMENT & ADMIN ======== -->
+    
+    <!-- 1. Overlay Gerbang Akses (Login & Payment) -->
+    <div id="authGateOverlay" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-[200] flex items-center justify-center hidden">
+        
+        <!-- Form Login & Register -->
+        <div id="authBox" class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md hidden transform transition-all">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fa-solid fa-lock"></i></div>
+                <h2 class="text-2xl font-bold text-slate-800">DAFTAR,GAS!</h2>
+                <p class="text-sm text-slate-500 mt-1">Masuk atau daftar untuk menggunakan Web Builder.</p>
+            </div>
+            <div class="space-y-4">
+                <input type="email" id="authEmail" placeholder="Email Anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <input type="password" id="authPassword" placeholder="Password" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <p class="text-xs text-amber-600 -mt-2 ml-1">*Password tidak boleh diawali dengan angka '0'</p>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="handleLogin()" id="btnLogin" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition flex justify-center items-center">Login</button>
+                    <button onclick="handleRegister()" id="btnRegister" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition flex justify-center items-center">Daftar</button>
+                </div>
+                <p id="authMessage" class="text-center text-sm font-semibold mt-2 hidden"></p>
+            </div>
+        </div>
+
+        <!-- Form Payment -->
+        <div id="paymentBox" class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md hidden text-center transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fa-solid fa-wallet"></i></div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Aktivasi Akun</h2>
+            <p class="text-sm text-slate-500 mb-4">Anda perlu melakukan pembayaran untuk membuka kunci semua fitur.</p>
+            
+            <!-- Kolom Harga Akses -->
+            <div id="priceDisplayContainer" class="bg-slate-50 border border-slate-200 p-4 rounded-xl mb-6 hidden flex-col space-y-2 text-left">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Harga Aplikasi:</span>
+                    <span id="displayBasePrice" class="text-sm font-semibold text-slate-800"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Biaya Layanan (Pakasir):</span>
+                    <span id="displayFeePrice" class="text-sm font-semibold text-slate-800">-</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2 flex justify-between items-center mt-2">
+                    <span class="text-sm font-bold text-slate-700">Total Harga:</span>
+                    <span id="displayTotalPrice" class="text-xl font-black text-emerald-600">-</span>
+                </div>
+            </div>
+
+            <div id="paymentLoading" class="hidden flex-col items-center justify-center mb-6">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-500 mb-3"></i>
+                <p class="text-sm text-slate-500">Memproses tagihan...</p>
+            </div>
+
+            <div id="paymentDetails" class="hidden mb-6">
+                <div class="bg-slate-100 p-4 rounded-xl mb-4">
+                    <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Total Tagihan</p>
+                    <p class="text-3xl font-black text-slate-800" id="payAmount">Rp0</p>
+                    <p class="text-xs text-slate-500 mt-2">Order ID: <span id="payOrderId" class="font-mono font-bold text-slate-700">-</span></p>
+                </div>
+                
+                <p class="text-xs font-bold text-slate-600 mb-2 uppercase">Scan QRIS Pembayaran:</p>
+                <!-- Container untuk memunculkan gambar QR Code -->
+                <div id="qrcodeContainer" class="flex justify-center mb-4 p-4 bg-white border border-slate-200 rounded-xl mx-auto w-fit"></div>
+                <p class="text-xs text-slate-500 mb-4">*Silakan scan QR di atas menggunakan aplikasi e-wallet / m-banking Anda.Setelah melakukan pembayaran,klik Cek Pembayaran</p>
+                
+                <button onclick="handleCheckPayment()" id="btnCheckPay" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg flex items-center justify-center">
+                    <i class="fa-solid fa-rotate mr-2"></i> Cek Status Pembayaran
+                </button>
+                <p id="payMessage" class="text-xs text-emerald-600 font-semibold mt-3 hidden"></p>
+            </div>
+            
+            <button onclick="initPayment()" id="btnGenerateInvoice" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">
+                Buat Pembayaran
+            </button>
+            <button onclick="logout()" class="mt-4 text-sm text-slate-500 hover:text-red-500 transition font-medium">Ganti Akun / Keluar</button>
+        </div>
+
+    </div>
+
+    <!-- 2. Panel Admin Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[250] hidden items-center justify-center opacity-0 transition-opacity">
+        <div class="bg-white w-full max-w-5xl h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden transform scale-95 transition-transform" id="adminCard">
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-800 text-white">
+                <h2 class="text-xl font-bold"><i class="fa-solid fa-shield-halved text-indigo-400 mr-2"></i> Panel Admin Utama</h2>
+                <button onclick="closeAdmin()" class="text-slate-300 hover:text-red-400 p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="flex-grow p-6 overflow-y-auto bg-slate-50 space-y-8">
+                
+                <!-- Pengaturan -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4 text-slate-800 border-b pb-2">Pengaturan Harga & Pakasir</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-4">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-600">Harga Aplikasi (Rp)</label>
+                            <input type="number" id="admSetPrice" class="w-full px-3 py-2 border border-slate-300 rounded-lg mt-1 outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-slate-600">Pakasir Project Slug</label>
+                            <input type="text" id="admSetProject" class="w-full px-3 py-2 border border-slate-300 rounded-lg mt-1 outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-slate-600">Pakasir API Key</label>
+                            <input type="password" id="admSetApi" class="w-full px-3 py-2 border border-slate-300 rounded-lg mt-1 outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <button onclick="saveAdminSettings()" id="btnSaveAdmin" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg transition">Simpan Pengaturan</button>
+                </div>
+                
+                <!-- Tabel Pengguna -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4 text-slate-800 border-b pb-2 flex justify-between items-center">
+                        Manajemen Pengguna
+                        <button onclick="loadAdminData()" class="text-xs bg-slate-200 hover:bg-slate-300 px-3 py-1 rounded text-slate-700"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </h3>
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="p-3 border-b">Email</th>
+                                    <th class="p-3 border-b">Role</th>
+                                    <th class="p-3 border-b">Status Pembayaran</th>
+                                    <th class="p-3 border-b">Aksi Manual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable" class="divide-y divide-slate-100 text-slate-600">
+                                <!-- Data User Dimuat Disini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Javascript Logika Autentikasi & Integrasi Backend -->
+    <script>
+        // ==== KONFIGURASI API BACKEND ====
+        // MASUKKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwLrZXpUgmlYRSVyL3ERQHuZgKrgfroHKmaKtFPpoa3q73AIn01e6QxerubrH0B0zFK/exec"; // <-- Isi dengan URL hasil deploy Langkah 3
+
+        let sessionUser = null;
+        let currentOrderId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('btnLogout').addEventListener('click', logout);
+            document.getElementById('btnAdminPanel').addEventListener('click', openAdmin);
+            checkSession();
+        });
+
+        function checkSession() {
+            const stored = localStorage.getItem('gas_app_user');
+            if (stored) {
+                sessionUser = JSON.parse(stored);
+                evalAccess();
+            } else {
+                showAuthGate('authBox');
+            }
+        }
+
+        function showAuthGate(boxId) {
+            document.getElementById('authGateOverlay').classList.remove('hidden');
+            document.getElementById('authBox').classList.add('hidden');
+            document.getElementById('paymentBox').classList.add('hidden');
+            document.getElementById(boxId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Kunci scroll bawah
+        }
+
+        function hideAuthGate() {
+            document.getElementById('authGateOverlay').classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Buka scroll
+        }
+
+        async function fetchAppPrice() {
+            const container = document.getElementById('priceDisplayContainer');
+            const baseText = document.getElementById('displayBasePrice');
+            const feeText = document.getElementById('displayFeePrice');
+            const totalText = document.getElementById('displayTotalPrice');
+            if(!container) return;
+            
+            container.classList.remove('hidden');
+            container.classList.add('flex');
+            baseText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm"></i>';
+            feeText.textContent = '-';
+            totalText.textContent = '-';
+
+            // Meminta harga aplikasi ke backend (Pastikan backend Code.gs Anda menangani action 'getAppPrice')
+            const res = await callApi('getAppPrice');
+            if (res.success && res.price) {
+                const basePrice = parseInt(res.price);
+                const pakasirFee = 765; // Biaya layanan tambahan
+                const totalPrice = basePrice + pakasirFee;
+
+                baseText.textContent = "Rp. " + basePrice.toLocaleString('id-ID');
+                feeText.textContent = "Rp. " + pakasirFee.toLocaleString('id-ID');
+                totalText.textContent = "Rp. " + totalPrice.toLocaleString('id-ID');
+            } else {
+                baseText.innerHTML = '<span class="text-sm font-normal text-slate-500">Gagal memuat harga</span>';
+            }
+        }
+
+        function evalAccess() {
+            if (!sessionUser) return showAuthGate('authBox');
+            
+            if (sessionUser.status === 'unpaid') {
+                showAuthGate('paymentBox');
+                fetchAppPrice();
+            } else {
+                hideAuthGate();
+                document.getElementById('btnLogout').classList.remove('hidden');
+                if (sessionUser.role === 'admin') {
+                    document.getElementById('btnAdminPanel').classList.remove('hidden');
+                } else {
+                    document.getElementById('btnAdminPanel').classList.add('hidden');
+                }
+            }
+        }
+
+        function showAuthMsg(msg, isError = true) {
+            const el = document.getElementById('authMessage');
+            el.textContent = msg;
+            el.className = `text-center text-sm font-semibold mt-3 ${isError ? 'text-rose-500' : 'text-emerald-500'}`;
+            el.classList.remove('hidden');
+        }
+
+        function toggleBtnState(id, isLoading, originalText) {
+            const btn = document.getElementById(id);
+            if(isLoading) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Memproses`;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        // Fungsi Universal untuk memanggil API GAS (Bypass CORS)
+        async function callApi(action, payload = {}) {
+            if (!GAS_URL) {
+                alert("PENTING: Variabel GAS_URL masih kosong. Silakan ikuti Panduan Setup untuk mendapatkan URL API.");
+                return { success: false, message: "URL API belum dikonfigurasi." };
+            }
+            try {
+                // Menggunakan text/plain agar tidak memicu CORS Preflight error di Google Apps Script
+                const response = await fetch(GAS_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: action, ...payload })
+                });
+                return await response.json();
+            } catch (err) {
+                return { success: false, message: "Koneksi ke server gagal: " + err.message };
+            }
+        }
+
+        async function handleRegister() {
+            const e = document.getElementById('authEmail').value.trim();
+            const p = document.getElementById('authPassword').value.trim();
+            if(!e || !p) return showAuthMsg("Email dan Password wajib diisi!");
+            
+            // Validasi format email menggunakan Regex
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if(!emailRegex.test(e)) return showAuthMsg("Email Salah Bro");
+            
+            toggleBtnState('btnRegister', true, 'Daftar');
+            showAuthMsg("Mendaftarkan akun...", false);
+
+            const res = await callApi('register', { email: e, password: p });
+            toggleBtnState('btnRegister', false, 'Daftar');
+            
+            if(res.success) {
+                localStorage.setItem('gas_app_user', JSON.stringify(res.user));
+                sessionUser = res.user;
+                evalAccess();
+            } else showAuthMsg(res.message, true);
+        }
+
+        async function handleLogin() {
+            const e = document.getElementById('authEmail').value.trim();
+            const p = document.getElementById('authPassword').value.trim();
+            if(!e || !p) return showAuthMsg("Email dan Password wajib diisi!");
+            
+            // Validasi format email menggunakan Regex
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if(!emailRegex.test(e)) return showAuthMsg("Email Salah Bro");
+            
+            toggleBtnState('btnLogin', true, 'Login');
+            showAuthMsg("Memeriksa kredensial...", false);
+
+            const res = await callApi('login', { email: e, password: p });
+            toggleBtnState('btnLogin', false, 'Login');
+            
+            if(res.success) {
+                localStorage.setItem('gas_app_user', JSON.stringify(res.user));
+                sessionUser = res.user;
+                evalAccess();
+            } else showAuthMsg(res.message, true);
+        }
+
+        function logout() {
+            localStorage.removeItem('gas_app_user');
+            sessionUser = null;
+            document.getElementById('btnLogout').classList.add('hidden');
+            document.getElementById('btnAdminPanel').classList.add('hidden');
+            document.getElementById('paymentDetails').classList.add('hidden');
+            document.getElementById('btnGenerateInvoice').classList.remove('hidden');
+            document.getElementById('payMessage').classList.add('hidden');
+            currentOrderId = null;
+            checkSession();
+        }
+
+        async function initPayment() {
+            if(!sessionUser) return;
+            document.getElementById('btnGenerateInvoice').classList.add('hidden');
+            document.getElementById('paymentLoading').classList.replace('hidden', 'flex');
+
+            const res = await callApi('createPayment', { email: sessionUser.email });
+            document.getElementById('paymentLoading').classList.replace('flex', 'hidden');
+            
+            if(res.success) {
+                currentOrderId = res.payment.order_id;
+                document.getElementById('payAmount').textContent = "Rp" + res.payment.total_payment.toLocaleString('id-ID');
+                document.getElementById('payOrderId').textContent = currentOrderId;
+                
+                // Menghapus QR Code yang lama jika ada
+                const qrContainer = document.getElementById("qrcodeContainer");
+                qrContainer.innerHTML = "";
+                
+                // Membuat/Merender gambar QR Code dari string Pakasir
+                new QRCode(qrContainer, {
+                    text: res.payment.payment_number,
+                    width: 200,
+                    height: 200,
+                    colorDark : "#0f172a", // Warna slate-900
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+
+                document.getElementById('paymentDetails').classList.remove('hidden');
+            } else {
+                alert("Gagal membuat tagihan: " + res.message);
+                document.getElementById('btnGenerateInvoice').classList.remove('hidden');
+            }
+        }
+
+        async function handleCheckPayment() {
+            if(!currentOrderId) return;
+            toggleBtnState('btnCheckPay', true, '<i class="fa-solid fa-rotate mr-2"></i> Cek Status Pembayaran');
+            
+            const msgEl = document.getElementById('payMessage');
+            msgEl.textContent = "Melakukan pengecekan ke server Pakasir...";
+            msgEl.className = "text-xs text-blue-600 font-semibold mt-3 block";
+
+            const res = await callApi('checkStatus', { orderId: currentOrderId });
+            toggleBtnState('btnCheckPay', false, '<i class="fa-solid fa-rotate mr-2"></i> Cek Status Pembayaran');
+            
+            if(res.success && res.status === 'completed') {
+                msgEl.textContent = "Pembayaran Berhasil! Mengalihkan...";
+                msgEl.className = "text-xs text-emerald-600 font-semibold mt-3 block";
+                sessionUser.status = 'paid';
+                localStorage.setItem('gas_app_user', JSON.stringify(sessionUser));
+                setTimeout(() => evalAccess(), 1500);
+            } else {
+                msgEl.textContent = "Status: " + (res.status || 'Pending / Belum Dibayar');
+                msgEl.className = "text-xs text-amber-600 font-semibold mt-3 block";
+            }
+        }
+
+        // --- Logika Panel Admin ---
+        function openAdmin() {
+            loadAdminData();
+            const modal = document.getElementById('adminModal');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('adminCard').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeAdmin() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.add('opacity-0');
+            document.getElementById('adminCard').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        async function loadAdminData() {
+            const tbody = document.getElementById('adminUsersTable');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4">Memuat data...</td></tr>';
+            
+            const res = await callApi('getAdminData');
+            if(res.success) {
+                document.getElementById('admSetPrice').value = res.settings['APP_PRICE'] || '';
+                document.getElementById('admSetProject').value = res.settings['PAKASIR_PROJECT'] || '';
+                document.getElementById('admSetApi').value = res.settings['PAKASIR_API_KEY'] || '';
+                
+                tbody.innerHTML = res.users.map(u => `
+                    <tr>
+                        <td class="p-3 border-b">${u.email}</td>
+                        <td class="p-3 border-b"><span class="px-2 py-1 rounded text-xs ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${u.role}</span></td>
+                        <td class="p-3 border-b">
+                            <span class="px-2 py-1 rounded text-xs ${u.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${u.status.toUpperCase()}</span>
+                        </td>
+                        <td class="p-3 border-b">
+                            ${u.status === 'unpaid' ? `<button onclick="manualActivate('${u.email}')" class="text-xs bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded transition">Aktifkan Paksa</button>` : `<span class="text-xs text-slate-400">-</span>`}
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-red-500">${res.message || 'Gagal memuat'}</td></tr>`;
+            }
+        }
+
+        async function saveAdminSettings() {
+            const price = document.getElementById('admSetPrice').value;
+            const proj = document.getElementById('admSetProject').value;
+            const api = document.getElementById('admSetApi').value;
+            
+            toggleBtnState('btnSaveAdmin', true, 'Menyimpan...');
+            const res = await callApi('updateSettings', { 
+                settings: { 'APP_PRICE': price, 'PAKASIR_PROJECT': proj, 'PAKASIR_API_KEY': api } 
+            });
+            toggleBtnState('btnSaveAdmin', false, 'Simpan Pengaturan');
+            
+            if(res.success) alert("Pengaturan berhasil disimpan.");
+            else alert("Gagal menyimpan: " + res.message);
+        }
+
+        async function manualActivate(email) {
+            if(confirm(`Yakin ingin mengaktifkan akun ${email} secara manual tanpa pembayaran?`)) {
+                const res = await callApi('manualActivate', { email: email });
+                if(res.success) {
+                    alert("Akun berhasil diaktifkan.");
+                    loadAdminData();
+                } else alert("Gagal mengaktifkan: " + (res.message || ''));
+            }
+        }
+
+    </script>
+</body>
+</html>
